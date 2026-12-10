@@ -109,6 +109,7 @@ final class Module {
         run("comment author", () -> CommentAuthor.install(loader));
         run("native auto-scroll", () -> AutoScroll.installNative(loader));
         run("exact time", () -> ExactTime.install(loader));
+        run("share suggestions", () -> ShareSuggestions.install(loader));
         run("exact counts", () -> ExactCounts.install(loader));
         run("keep brightness", () -> Brightness.install(loader));
         run("device checks", () -> DeviceChecks.install(loader));

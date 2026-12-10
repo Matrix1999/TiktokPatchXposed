@@ -83,7 +83,8 @@ final class I18n {
         TAB_MAIN, MODE_ALL, PICKS, ACCENT_SHORT,
         DL_PLACE, DL_PLACE_WHERE, DL_PLACE_BY_TYPE, DL_PLACE_DOWNLOAD, DL_PLACE_DCIM, DL_PLACE_FOOTER, DL_FOLDER, DL_FOLDER_FOOTER, DL_NAME, DL_NAME_FOOTER, DL_EXAMPLE,
         RI_REGION, RI_LANGUAGE, RI_VIDEO_REGION, RI_CAPTION_LANGUAGE, RI_PLACE, RI_ONLY_IN, RI_DISTANCE, RI_COMMENT_LANGUAGE, RI_TAP_COPY, RI_COPIED,
-        REGION_DETAILS, REGION_DETAILS_DESC, AGE_HOURS, AGE_HOURS_HINT
+        REGION_DETAILS, REGION_DETAILS_DESC, AGE_HOURS, AGE_HOURS_HINT,
+        SHARE_SUGGESTIONS, SHARE_SUGGESTIONS_DESC, SHARE_REMOVE, SHARE_REMOVE_DESC, SHARE_RESTORE, SHARE_RESTORE_DESC, SHARE_REOPEN
     }
 
     private static final Map<String, String[]> TABLES = new HashMap<>();
@@ -914,6 +915,15 @@ final class I18n {
                 "账号地区", "应用语言", "视频地区", "描述语言", "标记的地点", "仅在以下地区显示", "与你的距离", "评论语言", "点按某一行即可复制", "已复制",
                 "国旗详情", "点按作者的国旗，查看账号和视频地区、语言及标记的地点。需开启“作者所在国家”", "%d 小时", "小时数"
         });
+        String[] shareStrings = {"Manage share suggestions", "Hold a suggested profile in Send to to hide it on this device. Chats and friendships are unchanged.",
+                "Remove from suggestions", "Hide this profile from the share suggestions on this device? Your chat and friendship remain unchanged.",
+                "Restore removed suggestions", "Clear all locally hidden share suggestions?", "Reopen the share panel to refresh suggestions."};
+        for (Map.Entry<String, String[]> entry : TABLES.entrySet()) {
+            String[] old = entry.getValue();
+            String[] extended = java.util.Arrays.copyOf(old, old.length + shareStrings.length);
+            System.arraycopy(shareStrings, 0, extended, old.length, shareStrings.length);
+            entry.setValue(extended);
+        }
     }
 
     private static volatile String[] current = TABLES.get("en");

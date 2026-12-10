@@ -42,6 +42,8 @@ final class Prefs {
     static final String NEW_PROFILE = "new_profile";
     static final String EXTRA_FEATURES = "extra_features";
     static final String CLEAN_LINKS = "clean_links";
+    static final String SHARE_SUGGESTIONS = "manage_share_suggestions";
+    static final String HIDDEN_SHARE_CONTACTS = "hidden_share_contacts";
     static final String REGION = "region";
     /** With a region selected: keep recommendations in the user's language instead of the country's. */
     static final String REGION_LANGUAGE = "region_keep_language";
@@ -207,6 +209,7 @@ final class Prefs {
         DEFAULTS.put(NEW_PROFILE, true);
         DEFAULTS.put(EXTRA_FEATURES, true);
         DEFAULTS.put(CLEAN_LINKS, true);
+        DEFAULTS.put(SHARE_SUGGESTIONS, false);
         DEFAULTS.put(REGION_LANGUAGE, true);
         DEFAULTS.put(FEED_REGION_OWN, false);
         DEFAULTS.put(GHOST_STORIES, false);
@@ -307,7 +310,7 @@ final class Prefs {
         oldVideoHours = Math.max(0, loaded.getInt(OLD_VIDEO_HOURS, 0));
         for (String key : new String[]{FILTER_WORDS, FILTER_AUTHORS, FILTER_COUNTRIES, SPEEDS, TRANSLATE_EXCLUDE, STREAK_STICKER,
                 STREAK_STICKER_TITLE, STREAK_STICKER_URL, STREAK_EXCLUDED, ANDROID_ID, FONT_SOURCE, FONT_FILE, FEED_REGION,
-                DOWNLOAD_NAME, DOWNLOAD_FOLDER}) TEXTS.put(key, loaded.getString(key, ""));
+                DOWNLOAD_NAME, DOWNLOAD_FOLDER, HIDDEN_SHARE_CONTACTS}) TEXTS.put(key, loaded.getString(key, ""));
         for (String key : new String[]{FILTER_MIN_LIKES, FILTER_MIN_VIEWS}) NUMBERS.put(key, loaded.getLong(key, 0));
         NUMBERS.put(ACCENT_COLOR, loaded.getLong(ACCENT_COLOR, DEFAULT_ACCENT));
         NUMBERS.put(OVERLAY_OPACITY, loaded.getLong(OVERLAY_OPACITY, 100));

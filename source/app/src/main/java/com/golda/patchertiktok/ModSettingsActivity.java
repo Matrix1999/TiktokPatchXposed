@@ -511,6 +511,7 @@ public final class ModSettingsActivity extends Activity {
             new Setting(Category.SHARING, S.GROUP_MEDIA, S.CHAT_STICKER, S.CHAT_STICKER_DESC, Prefs.CHAT_STICKER),
             new Setting(Category.SHARING, S.GROUP_MEDIA, S.HD_UPLOAD, S.HD_UPLOAD_DESC, Prefs.HD_UPLOAD),
             new Setting(Category.SHARING, S.GROUP_MEDIA, S.UPLOAD_ORIGINAL, S.UPLOAD_ORIGINAL_DESC, Prefs.UPLOAD_ORIGINAL),
+            new Setting(Category.SHARING, S.GROUP_LINKS, S.SHARE_SUGGESTIONS, S.SHARE_SUGGESTIONS_DESC, Prefs.SHARE_SUGGESTIONS),
             new Setting(Category.SHARING, S.GROUP_LINKS, S.CLEAN_LINKS, S.CLEAN_LINKS_DESC, Prefs.CLEAN_LINKS),
             new Setting(Category.SHARING, S.GROUP_LINKS, S.EXTERNAL_BROWSER, S.EXTERNAL_BROWSER_DESC, Prefs.EXTERNAL_BROWSER),
             new Setting(Category.SHARING, S.GROUP_LINKS, S.SCREENSHOTS, S.SCREENSHOTS_DESC, Prefs.SCREENSHOTS),
@@ -1114,7 +1115,18 @@ public final class ModSettingsActivity extends Activity {
 
     /** Rows that refine a switch: shown under it, and only while it is on. */
     private void extras(LinearLayout card, String key, List<Runnable> syncs) {
-        if (Prefs.BURN_IN.equals(key)) {
+        if (Prefs.SHARE_SUGGESTIONS.equals(key)) {
+            TextView count = navigation(card, I18n.get(S.SHARE_RESTORE), String.valueOf(ShareSuggestions.hiddenCount()), view -> {
+                new android.app.AlertDialog.Builder(this).setTitle(I18n.get(S.SHARE_RESTORE))
+                        .setMessage(I18n.get(S.SHARE_RESTORE_DESC))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                            ShareSuggestions.restore();
+                            android.widget.Toast.makeText(this, I18n.get(S.SHARE_REOPEN), android.widget.Toast.LENGTH_SHORT).show();
+                        }).show();
+            });
+            syncs.add(() -> count.setText(String.valueOf(ShareSuggestions.hiddenCount())));
+        } else if (Prefs.BURN_IN.equals(key)) {
             View dim = toggle(card, S.BURN_IN_DIM, S.BURN_IN_DIM_DESC, Prefs.BURN_IN_DIM);
             subOption(dim);
             syncs.add(() -> dim.setVisibility(Prefs.on(Prefs.BURN_IN) ? View.VISIBLE : View.GONE));
