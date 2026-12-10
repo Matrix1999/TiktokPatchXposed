@@ -125,7 +125,9 @@ final class ExactTime {
                     String text = (String) shown;
                     String date = (String) param.args[0];
                     int at = date == null || date.isEmpty() ? -1 : text.lastIndexOf(date);
-                    param.setResult((at >= 0 ? text.substring(0, at) : "· ") + formatFull(millis));
+                    boolean relative = isRelativeFeedDate(date, millis, System.currentTimeMillis());
+                    param.setResult((at >= 0 ? text.substring(0, at) : "· ")
+                            + FeedDateText.combine(date, formatFull(millis), relative));
                 }
             });
         }
@@ -185,19 +187,46 @@ final class ExactTime {
                 if (!shown.startsWith("· ")) return;
                 String date = shown.substring(2).trim();
                 long now = System.currentTimeMillis();
-                boolean matches = FeedDateText.matches(date, millis, Locale.getDefault(), java.util.TimeZone.getDefault());
-                if (!matches && millis <= now) {
-                    for (int flags : new int[]{0, android.text.format.DateUtils.FORMAT_ABBREV_RELATIVE}) {
-                        CharSequence relative = android.text.format.DateUtils.getRelativeTimeSpanString(millis, now,
-                                android.text.format.DateUtils.MINUTE_IN_MILLIS, flags);
-                        if (date.contentEquals(relative)) { matches = true; break; }
-                    }
-                }
-                if (matches) param.args[4] = "· " + formatFull(millis);
+                boolean absolute = FeedDateText.matches(date, millis, Locale.getDefault(), java.util.TimeZone.getDefault());
+                boolean relative = !absolute && isRelativeFeedDate(date, millis, now);
+                if (absolute || relative) param.args[4] = "· " + FeedDateText.combine(date, formatFull(millis), relative);
             }
         });
         if (installed) RuntimeLog.log("exact time feed: inline date state recognised");
         return installed;
+    }
+
+    private static boolean isRelativeFeedDate(String date, long millis, long now) {
+        if (date == null || date.isEmpty() || millis > now) return false;
+        if (FeedDateText.compactRelative(date, millis, now)) return true;
+        // Device-local relative phrases, with seconds/minutes/hour/day resolutions.
+        for (long resolution : new long[]{1000L, 60_000L, 3_600_000L, 86_400_000L}) {
+            for (int flags : new int[]{0, android.text.format.DateUtils.FORMAT_ABBREV_RELATIVE}) {
+                CharSequence relative = android.text.format.DateUtils.getRelativeTimeSpanString(millis, now, resolution, flags);
+                if (date.contentEquals(relative)) return true;
+            }
+        }
+        // ICU handles localized short/narrow unit labels without English-only assumptions.
+        if (now - millis < 604_800_000L) {
+            long elapsed = now - millis;
+            long[] units = {1000L, 60_000L, 3_600_000L, 86_400_000L};
+            android.icu.text.RelativeDateTimeFormatter.RelativeUnit[] kinds = {
+                    android.icu.text.RelativeDateTimeFormatter.RelativeUnit.SECONDS,
+                    android.icu.text.RelativeDateTimeFormatter.RelativeUnit.MINUTES,
+                    android.icu.text.RelativeDateTimeFormatter.RelativeUnit.HOURS,
+                    android.icu.text.RelativeDateTimeFormatter.RelativeUnit.DAYS};
+            for (android.icu.text.RelativeDateTimeFormatter.Style style : android.icu.text.RelativeDateTimeFormatter.Style.values()) {
+                android.icu.text.RelativeDateTimeFormatter formatter = android.icu.text.RelativeDateTimeFormatter.getInstance(
+                        android.icu.util.ULocale.forLocale(Locale.getDefault()), null, style,
+                        android.icu.text.DisplayContext.CAPITALIZATION_NONE);
+                for (int i = 0; i < units.length; i++) {
+                    if (elapsed < units[i]) continue;
+                    double count = elapsed / units[i];
+                    if (date.equals(formatter.format(count, android.icu.text.RelativeDateTimeFormatter.Direction.LAST, kinds[i]))) return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static final ThreadLocal<java.text.SimpleDateFormat[]> FORMATS = ThreadLocal.withInitial(() -> new java.text.SimpleDateFormat[4]);
