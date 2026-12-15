@@ -10,7 +10,7 @@ The main branch includes an independent audio-only helper in the module APK.
 
 This passes the original audio URI through Android's standard sharing chooser with a temporary read permission. It performs no transcoding, video creation, background upload or automatic sending.
 
-TikTok's published external sharing interface does not list audio attachments. If TikTok does not appear in the audio chooser, this helper cannot send the file into a TikTok chat. Native imported voice-note delivery is unverified.
+The **Share to TikTok** button checks Android's declared sharing activities for the selected audio MIME type at runtime. It is enabled only when an installed TikTok variant advertises an exported matching activity. Opening that interface does not establish that a private chat recipient can be selected. TikTok's published external sharing interface does not list audio attachments, and native imported voice-note delivery remains unverified. The original file is shared only when the user taps a sharing button.
 
 ## Verification
 
