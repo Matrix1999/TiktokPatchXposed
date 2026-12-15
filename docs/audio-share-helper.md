@@ -1,29 +1,18 @@
 # Audio Share helper
 
-This branch adds an independent, user-initiated audio utility to the module APK. It uses Android's file picker, local playback, Media3 Transformer and MediaStore. It does not modify TikTok's chat transport or inject messages.
+The main branch includes an independent audio-only helper in the module APK.
 
-## How to use
+1. Build and install the module from main.
+2. Open **Audio Share** in the Android launcher.
+3. Pick a recording or music file you are permitted to share.
+4. Preview it with **Play audio**.
+5. Tap **Share original audio** and choose an application that supports audio attachments.
 
-1. Install an APK built from this branch.
-2. Open the **Audio Share** launcher entry.
-3. Choose an audio file that you have permission to share.
-4. Adjust the start position and clip duration, then preview the clip.
-5. Choose **Save MP4 to phone gallery** to create an H.264/AAC video locally.
-6. Open TikTok, select an eligible conversation, tap Album, and select the saved video from Movies/AudioShare. Review it and send using the standard chat interface.
+This passes the original audio URI through Android's standard sharing chooser with a temporary read permission. It performs no transcoding, video creation, background upload or automatic sending.
 
-**Share original audio to supported apps** opens Android's standard share sheet instead. TikTok may not appear as an audio target. The helper does not promise native voice-note sending, direct insertion into the chat menu, or unattended sending.
+TikTok's published external sharing interface does not list audio attachments. If TikTok does not appear in the audio chooser, this helper cannot send the file into a TikTok chat. Native imported voice-note delivery is unverified.
 
-## Compatibility
+## Verification
 
-Gallery export requires Android 10 or newer and a working device encoder. This includes Android 13 at the API level. Audio decode and export depend on the selected media and device codecs. Each exported clip can be up to 60 seconds. This is a conservative helper limit, not a claim about all TikTok versions or chats.
+Build the module using its existing workflow, test local preview with MP3 and M4A files, verify that a supported destination receives the unchanged audio, and verify unrelated module functionality. Device and build testing are pending.
 
-## Verification checklist
-
-- Build the feature branch with the repository's existing build workflow.
-- Open the Audio Share activity on Android 13.
-- Choose MP3 and M4A samples and verify preview, trimming, cancellation and error handling.
-- Verify an exported MP4 contains valid audio and video tracks and appears in the gallery.
-- Confirm that an eligible TikTok conversation offers the exported clip in Album and that a consenting recipient can play it.
-- Confirm that existing module settings and unrelated features still function.
-
-The source has been committed but this checklist has not yet been executed. No native TikTok voice-message import path has been verified.
