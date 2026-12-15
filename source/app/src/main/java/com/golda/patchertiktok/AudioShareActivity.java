@@ -3,6 +3,8 @@ package com.golda.patchertiktok;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.database.Cursor;
 import android.media.MediaPlayer;
 import android.net.Uri;
@@ -18,8 +20,8 @@ public final class AudioShareActivity extends Activity {
     private static final int PICK_AUDIO = 4201;
     private Uri selected;
     private String selectedType;
-    private TextView details, status;
-    private Button preview, share;
+    private TextView details, status, compatibility;
+    private Button preview, share, shareTikTok;
     private MediaPlayer player;
 
     @Override public void onCreate(Bundle state) {
@@ -40,6 +42,8 @@ public final class AudioShareActivity extends Activity {
         details = text(root, "No audio selected", 16);
         preview = button(root, "Play audio", v -> play());
         share = button(root, "Share original audio", v -> shareAudio());
+        shareTikTok = button(root, "Share to TikTok", v -> shareToTikTok());
+        compatibility = text(root, "Choose an audio file to check TikTok compatibility.", 14);
         status = text(root, "The Android share menu lists applications that accept the chosen audio type.", 14);
         updateButtons();
     }
@@ -112,6 +116,11 @@ public final class AudioShareActivity extends Activity {
     private void updateButtons() {
         preview.setEnabled(selected != null);
         share.setEnabled(selected != null);
+        boolean supported = selected != null && tikTokShareIntent() != null;
+        shareTikTok.setEnabled(supported);
+        compatibility.setText(selected == null ? "Choose an audio file to check TikTok compatibility."
+            : supported ? "TikTok advertises a sharing interface for this audio type. Chat delivery depends on TikTok."
+            : "This installed TikTok version does not advertise a sharing interface for this audio type.");
     }
 
     private void stopPreview() {
@@ -154,19 +163,53 @@ public final class AudioShareActivity extends Activity {
         }
     }
 
-    private void shareAudio() {
-        if (selected == null) return;
-        stopPreview();
+    private Intent audioIntent() {
         Intent intent = new Intent(Intent.ACTION_SEND);
         intent.setType(selectedType);
         intent.putExtra(Intent.EXTRA_STREAM, selected);
         intent.setClipData(ClipData.newUri(getContentResolver(), "Audio", selected));
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        return intent;
+    }
+
+    private Intent tikTokShareIntent() {
+        if (selected == null) return null;
+        for (String pkg : new String[]{"com.zhiliaoapp.musically", "com.ss.android.ugc.trill"}) {
+            Intent intent = audioIntent().setPackage(pkg);
+            for (ResolveInfo target : getPackageManager().queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)) {
+                if (target.activityInfo != null && target.activityInfo.exported && target.activityInfo.enabled) {
+                    return intent;
+                }
+            }
+        }
+        return null;
+    }
+
+    private void shareToTikTok() {
+        Intent intent = tikTokShareIntent();
+        if (intent == null) { updateButtons(); return; }
+        stopPreview();
         try {
-            startActivity(Intent.createChooser(intent, "Share audio"));
+            startActivity(intent);
+        } catch (Exception e) {
+            status.setText("TikTok could not open this audio file.");
+            updateButtons();
+        }
+    }
+
+    private void shareAudio() {
+        if (selected == null) return;
+        stopPreview();
+        try {
+            startActivity(Intent.createChooser(audioIntent(), "Share audio"));
         } catch (Exception e) {
             status.setText("No compatible sharing application found.");
         }
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (shareTikTok != null) updateButtons();
     }
 
     @Override protected void onPause() {
